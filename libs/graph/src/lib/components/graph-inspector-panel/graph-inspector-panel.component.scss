@@ -1,0 +1,130 @@
+:host {
+  display: block;
+  min-width: 280px;
+}
+
+.graph-inspector {
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--graph-border);
+  border-radius: var(--graph-radius-xl);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025)),
+    rgba(255, 255, 255, 0.04);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(var(--graph-blur));
+  overflow: auto;
+}
+
+header {
+  margin-bottom: 1rem;
+}
+
+header span,
+.graph-inspector__section-head span,
+.graph-inspector__meta span,
+small {
+  color: var(--graph-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+h2 {
+  margin: 0.35rem 0 0.8rem;
+  color: var(--graph-text);
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+
+p {
+  margin: 0;
+  color: var(--graph-muted);
+  line-height: 1.55;
+}
+
+button {
+  color: var(--graph-text);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  font: inherit;
+  cursor: pointer;
+}
+
+header button {
+  min-height: 34px;
+  padding: 0 0.75rem;
+}
+
+.graph-inspector__section {
+  padding: 0.85rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.graph-inspector__section-head,
+.graph-inspector__filter,
+.graph-inspector__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.graph-inspector__section-head {
+  margin-bottom: 0.65rem;
+}
+
+.graph-inspector__section-head button {
+  min-height: 26px;
+  padding: 0 0.45rem;
+  color: var(--graph-muted);
+  font-size: 0.72rem;
+}
+
+.graph-inspector__filter {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 0.42rem;
+  padding: 0 0.65rem;
+  color: var(--graph-muted);
+  text-align: left;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.graph-inspector__filter.is-active {
+  color: var(--graph-text);
+  border-color: rgba(157, 201, 228, 0.28);
+  background: rgba(157, 201, 228, 0.1);
+}
+
+.graph-inspector__filter i {
+  width: 9px;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  box-shadow: 0 0 16px currentColor;
+}
+
+.graph-inspector__filter span {
+  flex: 1;
+}
+
+.graph-inspector__meta {
+  align-items: stretch;
+  margin: 0.85rem 0;
+}
+
+.graph-inspector__meta div {
+  flex: 1;
+  padding: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.graph-inspector__meta strong {
+  display: block;
+  margin-top: 0.25rem;
+}

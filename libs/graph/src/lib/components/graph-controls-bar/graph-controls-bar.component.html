@@ -1,0 +1,19 @@
+<div class="graph-controls" [class.is-loading]="!graphReady()">
+  <div class="graph-controls__label">Relaciones</div>
+
+  <div class="graph-controls__meta">
+    <strong>{{ nodeCount() }}</strong>
+    <span>nodes</span>
+    <strong>{{ edgeCount() }}</strong>
+    <span>edges</span>
+  </div>
+
+  <div class="graph-controls__actions" aria-label="Graph controls">
+    <button type="button" class="graph-controls__mode" (click)="cycleLabels()">Labels {{ labelsMode() }}</button>
+    <button type="button" (click)="toggleInspector.emit()">{{ inspectorVisible() ? 'Hide' : 'Info' }}</button>
+    <button type="button" (click)="centerSelection.emit()" [disabled]="!graphReady()">Center</button>
+    <button type="button" (click)="graphZoom.emit(1)" [disabled]="!graphReady()">+</button>
+    <button type="button" (click)="graphZoom.emit(-1)" [disabled]="!graphReady()">-</button>
+    <button type="button" (click)="resetGraphView.emit()" [disabled]="!graphReady()">Reset</button>
+  </div>
+</div>

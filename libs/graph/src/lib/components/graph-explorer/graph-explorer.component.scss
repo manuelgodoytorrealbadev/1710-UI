@@ -1,0 +1,407 @@
+@use '../../styles/graph-explorer.tokens.scss';
+
+:host {
+  display: block;
+  min-height: var(--graph-workspace-height);
+  box-sizing: border-box;
+  --graph-workspace-max-width: 1440px;
+  --graph-workspace-height: clamp(560px, calc(100dvh - 11rem), 760px);
+  --graph-split-image-width: 0.42fr;
+  --graph-split-graph-width: 0.58fr;
+  --graph-canvas-gap: 1rem;
+  --graph-image-pane-padding: 0;
+  --graph-graph-pane-padding: 0.75rem;
+  --graph-graph-pane-gap: 0.75rem;
+  --graph-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:host *,
+:host *::before,
+:host *::after {
+  box-sizing: border-box;
+}
+
+.graph-explorer-shell {
+  width: min(100%, var(--graph-workspace-max-width));
+  height: var(--graph-workspace-height);
+  min-height: var(--graph-workspace-height);
+  margin-inline: auto;
+  color: var(--graph-text);
+}
+
+.graph-explorer-canvas {
+  display: grid;
+  height: var(--graph-workspace-height);
+  min-height: var(--graph-workspace-height);
+  gap: var(--graph-canvas-gap);
+  transition:
+    grid-template-columns 360ms var(--graph-ease),
+    gap 360ms var(--graph-ease);
+}
+
+.graph-explorer-shell--split .graph-explorer-canvas {
+  grid-template-columns: minmax(0, var(--graph-split-image-width)) minmax(0, var(--graph-split-graph-width));
+}
+
+.graph-explorer-shell:not(.has-image-pane) .graph-explorer-canvas {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.graph-explorer-shell--image .graph-explorer-canvas {
+  grid-template-columns: minmax(0, 1fr) 0fr;
+  gap: 0;
+}
+
+.graph-explorer-shell--graph .graph-explorer-canvas {
+  grid-template-columns: 0fr minmax(0, 1fr);
+  gap: 0;
+}
+
+.graph-explorer__image-pane,
+.graph-explorer__graph-pane {
+  position: relative;
+  height: var(--graph-workspace-height);
+  min-height: inherit;
+  border: 1px solid var(--graph-border);
+  border-radius: var(--graph-radius-xl);
+  background:
+    radial-gradient(circle at 24% 12%, rgba(157, 201, 228, 0.16), transparent 28%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.024)),
+    var(--graph-bg);
+  box-shadow: 0 34px 120px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+}
+
+.graph-explorer-pane {
+  min-width: 0;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 220ms var(--graph-ease),
+    transform 280ms var(--graph-ease),
+    padding 360ms var(--graph-ease),
+    border-color 280ms var(--graph-ease),
+    box-shadow 280ms var(--graph-ease);
+}
+
+.graph-explorer-pane--collapsed {
+  padding: 0;
+  opacity: 0;
+  border-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+  overflow: hidden;
+  transform: scale(0.985);
+}
+
+.graph-explorer-pane--collapsed > * {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.graph-explorer__image-pane {
+  padding: var(--graph-image-pane-padding);
+  border-color: rgba(255, 255, 255, 0.16);
+  background:
+    radial-gradient(circle at 38% 24%, rgba(246, 242, 234, 0.48), transparent 34%),
+    radial-gradient(circle at 50% 82%, rgba(111, 103, 91, 0.2), transparent 38%),
+    linear-gradient(180deg, rgba(216, 210, 199, 0.72), rgba(92, 86, 76, 0.58));
+  box-shadow:
+    0 42px 130px rgba(0, 0, 0, 0.44),
+    0 0 90px rgba(225, 215, 202, 0.12);
+  cursor: grab;
+  isolation: isolate;
+}
+
+.graph-explorer__image-pane::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0.22), transparent 30%),
+    linear-gradient(292deg, rgba(255, 255, 255, 0.1), transparent 38%),
+    radial-gradient(circle at 50% 9%, rgba(255, 255, 255, 0.22), transparent 30%);
+  mix-blend-mode: screen;
+}
+
+.graph-explorer__image-pane::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 34px 72px rgba(255, 255, 255, 0.12),
+    inset 0 -80px 140px rgba(24, 20, 17, 0.28),
+    inset 60px 0 110px rgba(255, 255, 255, 0.08),
+    inset -60px 0 120px rgba(20, 16, 13, 0.18);
+}
+
+.graph-explorer__image-pane:active {
+  cursor: grabbing;
+}
+
+.graph-explorer__image-backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: -24%;
+  width: 148%;
+  height: 148%;
+  object-fit: cover;
+  filter: blur(118px) saturate(142%) contrast(1.04);
+  opacity: 0.44;
+  transform: scale(1.18);
+}
+
+.graph-explorer__image {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  border-radius: 0;
+  box-shadow: none;
+  filter: contrast(1.06) saturate(0.88) brightness(1.02);
+  opacity: 0.94;
+  mask-image: radial-gradient(ellipse at center, #000 66%, rgba(0, 0, 0, 0.92) 78%, rgba(0, 0, 0, 0.72) 100%);
+  transform-origin: top left;
+  transition:
+    filter 360ms var(--graph-ease),
+    opacity 360ms var(--graph-ease);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.graph-explorer-shell--image .graph-explorer__image-pane {
+  border-color: rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at 42% 28%, rgba(246, 242, 234, 0.34), transparent 40%),
+    linear-gradient(180deg, rgba(18, 16, 14, 0.44), rgba(4, 4, 5, 0.82));
+  box-shadow:
+    0 46px 150px rgba(0, 0, 0, 0.56),
+    0 0 160px rgba(232, 219, 200, 0.16);
+}
+
+.graph-explorer-shell--image .graph-explorer__image-backdrop {
+  filter: blur(132px) saturate(156%) contrast(1.08);
+  opacity: 0.58;
+}
+
+.graph-explorer-shell--image .graph-explorer__image {
+  filter: contrast(1.1) saturate(0.92) brightness(1.04);
+  opacity: 0.97;
+}
+
+.graph-explorer__image-overlay {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  border: 2px solid var(--graph-accent);
+  border-radius: 18px;
+  place-items: end start;
+  box-shadow: 0 0 30px color-mix(in srgb, currentColor, transparent 45%);
+  pointer-events: none;
+}
+
+.graph-explorer__image-overlay.is-oval {
+  border-radius: 999px;
+}
+
+.graph-explorer__image-overlay.is-frame {
+  border-style: double;
+}
+
+.graph-explorer__image-overlay span {
+  margin: 0 0 0.4rem 0.45rem;
+  padding: 0.28rem 0.45rem;
+  border-radius: 999px;
+  color: #07101f;
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.graph-explorer__image-label,
+.graph-explorer__image-tools,
+.graph-explorer__credits {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(247, 244, 238, 0.34);
+  backdrop-filter: blur(18px);
+}
+
+.graph-explorer__image-label {
+  top: 1rem;
+  left: 1rem;
+  color: rgba(26, 24, 21, 0.62);
+  font-size: 0.66rem;
+  font-weight: 780;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.graph-explorer__image-tools {
+  top: 1rem;
+  right: 1rem;
+  left: auto;
+  gap: 0.22rem;
+  padding: 0.34rem;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(252, 249, 244, 0.72), rgba(241, 236, 230, 0.46));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 18px 42px rgba(16, 22, 32, 0.1);
+}
+
+.graph-explorer__credits {
+  right: 1rem;
+  bottom: 1rem;
+  color: rgba(5, 7, 12, 0.68);
+  font-size: 0.75rem;
+}
+
+.graph-explorer__credits strong {
+  color: rgba(5, 7, 12, 0.9);
+}
+
+.graph-explorer__image-tools button {
+  min-height: 40px;
+  min-width: 42px;
+  padding: 0 0.82rem;
+  border-radius: 14px;
+  color: #07101f;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76), rgba(245, 240, 234, 0.54));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 10px 22px rgba(17, 24, 39, 0.08);
+  font: inherit;
+  font-weight: 720;
+  cursor: pointer;
+}
+
+.graph-explorer__graph-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--graph-graph-pane-gap);
+  padding: var(--graph-graph-pane-padding);
+}
+
+.graph-explorer__graph-body {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.graph-explorer.has-inspector .graph-explorer__graph-body {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+}
+
+.graph-explorer__stage {
+  min-height: 0;
+  border: 1px solid var(--graph-border);
+  border-radius: var(--graph-radius-xl);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, rgba(157, 201, 228, 0.12), transparent 48%),
+    rgba(0, 0, 0, 0.18);
+  background-size: 56px 56px, 56px 56px, auto, auto;
+  overflow: hidden;
+}
+
+@media (max-width: 1080px) {
+  .graph-explorer-shell--split .graph-explorer-canvas,
+  .graph-explorer.has-inspector .graph-explorer__graph-body {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-explorer__image-pane,
+  .graph-explorer__graph-pane {
+    min-height: var(--graph-workspace-height);
+  }
+}
+
+@media (max-width: 720px) {
+  :host {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+  }
+
+  .graph-explorer-shell,
+  .graph-explorer-canvas {
+    width: 100%;
+    max-width: 100%;
+    height: var(--graph-workspace-height);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .graph-explorer-canvas {
+    position: relative;
+  }
+
+  .graph-explorer-shell--split .graph-explorer-canvas,
+  .graph-explorer-shell--image .graph-explorer-canvas,
+  .graph-explorer-shell--graph .graph-explorer-canvas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .graph-explorer__image-pane,
+  .graph-explorer__graph-pane {
+    grid-area: 1 / 1;
+    width: 100%;
+    max-width: 100%;
+    height: var(--graph-workspace-height);
+    min-height: 0;
+    border-radius: 24px;
+  }
+
+  .graph-explorer-shell--split .graph-explorer__graph-pane {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.985);
+  }
+
+  .graph-explorer__image-label {
+    top: max(0.8rem, env(safe-area-inset-top));
+    left: max(0.8rem, env(safe-area-inset-left));
+  }
+
+  .graph-explorer__image-tools {
+    top: max(0.8rem, env(safe-area-inset-top));
+    right: max(0.8rem, env(safe-area-inset-right));
+  }
+
+  .graph-explorer__credits {
+    right: max(0.8rem, env(safe-area-inset-right));
+    bottom: max(0.9rem, env(safe-area-inset-bottom));
+    max-width: calc(100% - 1.6rem);
+  }
+
+  .graph-explorer__graph-pane {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .graph-explorer__stage {
+    border-radius: 20px;
+  }
+}

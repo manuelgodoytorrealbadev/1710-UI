@@ -1,0 +1,60 @@
+<aside class="graph-inspector">
+  <header>
+    <span>Inspector</span>
+    <h2>{{ selectedNode()?.label || 'No node selected' }}</h2>
+    @if (selectedNode()) {
+      <button type="button" (click)="openSelectedNode.emit()">Open node</button>
+    }
+  </header>
+
+  @if (selectedNode()) {
+    <section class="graph-inspector__section">
+      <p>{{ selectedNode()?.metadata?.summary || 'No summary metadata provided.' }}</p>
+      <div class="graph-inspector__meta">
+        @for (meta of selectedNodeMeta(); track meta.label) {
+          <div>
+            <span>{{ meta.label }}</span>
+            <strong>{{ meta.value }}</strong>
+          </div>
+        }
+      </div>
+      @if (imageSyncActive()) {
+        <small>Image overlay linked</small>
+      }
+    </section>
+  }
+
+  <section class="graph-inspector__section">
+    <div class="graph-inspector__section-head">
+      <span>Entity filters</span>
+      <div>
+        <button type="button" (click)="setAllEntityTypes.emit(true)">All</button>
+        <button type="button" (click)="setAllEntityTypes.emit(false)">None</button>
+      </div>
+    </div>
+    @for (entity of entityTypes(); track entity.type) {
+      <button type="button" class="graph-inspector__filter" [class.is-active]="entityTypeFilters().has(entity.type)" (click)="toggleEntityType.emit(entity.type)">
+        <i [style.background]="entity.color"></i>
+        <span>{{ entity.label }}</span>
+        <small>{{ entity.count }}</small>
+      </button>
+    }
+  </section>
+
+  <section class="graph-inspector__section">
+    <div class="graph-inspector__section-head">
+      <span>Relation filters</span>
+      <div>
+        <button type="button" (click)="setAllRelationTypes.emit(true)">All</button>
+        <button type="button" (click)="setAllRelationTypes.emit(false)">None</button>
+      </div>
+    </div>
+    @for (relation of relationTypes(); track relation.type) {
+      <button type="button" class="graph-inspector__filter" [class.is-active]="relationTypeFilters().has(relation.type)" (click)="toggleRelationType.emit(relation.type)">
+        <i [style.background]="relation.color"></i>
+        <span>{{ relation.label }}</span>
+        <small>{{ relation.count }}</small>
+      </button>
+    }
+  </section>
+</aside>

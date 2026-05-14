@@ -1,0 +1,117 @@
+<section
+  class="graph-explorer graph-explorer-shell"
+  [class.graph-explorer-shell--split]="workspaceMode === 'split'"
+  [class.graph-explorer-shell--image]="workspaceMode === 'image'"
+  [class.graph-explorer-shell--graph]="workspaceMode === 'graph'"
+  [class.has-image-pane]="imagePaneEnabled()"
+  [class.has-inspector]="showInspector()"
+>
+  <div class="graph-explorer-canvas">
+  @if (imagePaneEnabled()) {
+    <section
+      #imageStage
+      class="graph-explorer__image-pane graph-explorer-pane"
+      [class.graph-explorer-pane--collapsed]="imagePaneCollapsed()"
+      (pointerdown)="onImagePointerDown($event)"
+      (wheel)="onImageWheel($event)"
+    >
+      @if (image) {
+        <div class="graph-explorer__image-label">Imagen</div>
+        <img class="graph-explorer__image-backdrop" [src]="image.src" [alt]="image.alt || ''" />
+        <img
+          class="graph-explorer__image"
+          [src]="image.src"
+          [alt]="image.alt || ''"
+          [style.transform]="imageTransform()"
+          (load)="onImageLoad($event)"
+        />
+        @if (imageOverlay(); as overlay) {
+          <div
+            class="graph-explorer__image-overlay"
+            [class.is-oval]="overlay.shape === 'oval'"
+            [class.is-frame]="overlay.shape === 'frame'"
+            [style.left.%]="overlay.x"
+            [style.top.%]="overlay.y"
+            [style.width.%]="overlay.width"
+            [style.height.%]="overlay.height"
+            [style.border-color]="overlay.color"
+          >
+            <span>{{ overlay.label }}</span>
+          </div>
+        }
+        <div class="graph-explorer__image-tools">
+          <button type="button" (pointerdown)="$event.stopPropagation()" (click)="zoomImage(1.14)">+</button>
+          <button type="button" (pointerdown)="$event.stopPropagation()" (click)="zoomImage(0.88)">-</button>
+          <button type="button" (pointerdown)="$event.stopPropagation()" (click)="resetImageView()">Reset</button>
+        </div>
+        @if (image.source || image.photoBy || image.license) {
+          <div class="graph-explorer__credits">
+            <span>{{ image.photoBy || image.source }}</span>
+            @if (image.license) {
+              <strong>{{ image.license }}</strong>
+            }
+          </div>
+        }
+      }
+    </section>
+  }
+
+    <section class="graph-explorer__graph-pane graph-explorer-pane" [class.graph-explorer-pane--collapsed]="graphPaneCollapsed()">
+      <ui-graph-controls-bar
+        [labelsMode]="labelsMode()"
+        [nodeCount]="derived().filteredNodes.length"
+        [edgeCount]="derived().filteredEdges.length"
+        [scalePercent]="scalePercent()"
+        [graphReady]="graphReady()"
+        [inspectorVisible]="inspectorVisible()"
+        (labelsModeChange)="setLabelsMode($event)"
+        (centerSelection)="centerSelection()"
+        (graphZoom)="zoomGraph($event)"
+        (resetGraphView)="resetGraphView()"
+        (toggleInspector)="inspectorVisible.set(!inspectorVisible())"
+      />
+
+      <div class="graph-explorer__graph-body">
+        <div #graphStage class="graph-explorer__stage">
+          <ui-graph-scene
+            [markerDefs]="derived().relationMarkerDefs"
+            [viewportTransform]="viewportTransform()"
+            [renderedEdges]="derived().renderedEdges"
+            [renderedNodes]="derived().renderedNodes"
+            [edgeLabelVisibility]="derived().edgeLabelVisibility"
+            [nodeLabelVisibility]="derived().nodeLabelVisibility"
+            [tooltip]="tooltip()"
+            [tooltipStyle]="tooltipStyle()"
+            (stagePointerDown)="onStagePointerDown($event)"
+            (stageWheel)="onGraphWheel($event)"
+            (nodePointerDown)="onNodePointerDown($event)"
+            (nodeHover)="onNodeHover($event)"
+            (edgeHover)="onEdgeHover($event)"
+            (tooltipMove)="tooltip.set(tooltip() ? { ...tooltip()!, x: $event.offsetX, y: $event.offsetY } : null)"
+            (clearHover)="clearHover()"
+            (nodeOpen)="openRenderedNode($event)"
+          />
+        </div>
+
+        @if (showInspector()) {
+          <ui-graph-inspector-panel
+            [selectedNode]="derived().selectedNode"
+            [selectedNodeMeta]="derived().contextualNodeMeta"
+            [imageSyncActive]="!!imageOverlay()"
+            [entityTypes]="derived().entityTypeMeta"
+            [relationTypes]="derived().relationTypeMeta"
+            [entityTypeFilters]="entityTypeFilters()"
+            [relationTypeFilters]="relationTypeFilters()"
+            [entityTypeMeta]="entityVisualMeta()"
+            [relationTypeMeta]="relationVisualMeta()"
+            (openSelectedNode)="openSelectedNode()"
+            (setAllEntityTypes)="setAllEntityTypes($event)"
+            (toggleEntityType)="toggleEntityType($event)"
+            (setAllRelationTypes)="setAllRelationTypes($event)"
+            (toggleRelationType)="toggleRelationType($event)"
+          />
+        }
+      </div>
+    </section>
+  </div>
+</section>

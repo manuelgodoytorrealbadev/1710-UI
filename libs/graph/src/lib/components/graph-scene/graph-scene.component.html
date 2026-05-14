@@ -1,0 +1,91 @@
+<svg
+  class="graph-scene"
+  role="img"
+  aria-label="Interactive graph workspace"
+  (pointerdown)="stagePointerDown.emit($event)"
+  (wheel)="stageWheel.emit($event)"
+  (pointermove)="tooltipMove.emit($event)"
+  (pointerleave)="clearHover.emit()"
+>
+  <defs>
+    @for (marker of markerDefs(); track marker.id) {
+      <marker [id]="marker.id" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L8,3 z" [attr.fill]="marker.color" />
+      </marker>
+    }
+  </defs>
+
+  <g [attr.transform]="viewportTransform()">
+    <g class="graph-scene__edges">
+      @for (edge of renderedEdges(); track edge.id) {
+        <path
+          class="graph-scene__edge-hit"
+          [attr.d]="edge.path"
+          (pointerenter)="edgeHover.emit({ event: $event, edge })"
+          (pointermove)="edgeHover.emit({ event: $event, edge })"
+          (pointerleave)="clearHover.emit()"
+        />
+        <path
+          class="graph-scene__edge"
+          [class.is-highlighted]="edge.highlighted"
+          [class.is-dimmed]="edge.dimmed"
+          [attr.d]="edge.path"
+          [attr.stroke]="edge.visual.color"
+          [attr.stroke-width]="edge.visual.width"
+          [attr.stroke-dasharray]="dashArray(edge.visual.style)"
+          [attr.marker-end]="edge.visual.directed ? 'url(#' + edge.markerId + ')' : null"
+        />
+        @if (edgeLabelVisibility()[edge.id]) {
+          <text class="graph-scene__edge-label" [attr.x]="edge.labelX" [attr.y]="edge.labelY - 8">
+            {{ edge.label || edge.visual.label }}
+          </text>
+        }
+      }
+    </g>
+
+    <g class="graph-scene__nodes">
+      @for (node of renderedNodes(); track node.id) {
+        <g
+          class="graph-scene__node"
+          [class.is-selected]="node.selected"
+          [class.is-highlighted]="node.highlighted"
+          [class.is-dimmed]="node.dimmed"
+          [attr.transform]="'translate(' + node.x + ' ' + node.y + ')'"
+          (pointerdown)="nodePointerDown.emit({ event: $event, node })"
+          (pointermove)="nodePointerMove.emit({ event: $event, node })"
+          (pointerup)="nodePointerUp.emit({ event: $event, node })"
+          (pointercancel)="nodePointerCancel.emit({ event: $event, node })"
+          (pointerenter)="nodeHover.emit({ event: $event, node })"
+          (pointermove)="nodeHover.emit({ event: $event, node })"
+          (pointerleave)="clearHover.emit()"
+          (dblclick)="nodeOpen.emit(node)"
+        >
+          <circle class="graph-scene__halo" [attr.r]="node.radius * 1.9" [attr.fill]="node.visual.halo" />
+          @if (node.visual.shape === 'circle') {
+            <circle class="graph-scene__shape" [attr.r]="node.radius" [attr.fill]="node.visual.color" [attr.stroke]="node.visual.accent" />
+          } @else {
+            <path class="graph-scene__shape" [attr.d]="node.shapePath" [attr.fill]="node.visual.color" [attr.stroke]="node.visual.accent" />
+          }
+          <text class="graph-scene__icon" text-anchor="middle" dominant-baseline="central" [attr.fill]="node.visual.textColor">
+            {{ node.visual.icon }}
+          </text>
+          @if (nodeLabelVisibility()[node.id]) {
+            <text class="graph-scene__node-label" y="48" text-anchor="middle">
+              {{ node.label }}
+            </text>
+          }
+        </g>
+      }
+    </g>
+  </g>
+</svg>
+
+@if (tooltip(); as tip) {
+  <div class="graph-tooltip" [style.left]="tooltipStyle()['left']" [style.top]="tooltipStyle()['top']">
+    <strong>{{ tip.title }}</strong>
+    <span>{{ tip.subtitle }}</span>
+    @if (tip.body) {
+      <p>{{ tip.body }}</p>
+    }
+  </div>
+}

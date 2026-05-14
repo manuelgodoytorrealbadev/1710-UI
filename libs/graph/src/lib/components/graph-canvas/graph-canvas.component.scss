@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  min-height: 320px;
+  border: 1px solid var(--ui-border-glass);
+  border-radius: var(--ui-radius-xl);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    rgba(255, 255, 255, 0.035);
+  background-size: 44px 44px;
+}
