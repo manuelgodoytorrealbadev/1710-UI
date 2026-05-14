@@ -1,0 +1,131 @@
+<section class="explorer" [class.explorer--sidebar-collapsed]="sidebarCollapsed()" [class.explorer--graph-focus]="isGraphWorkspace()">
+  @if (sidebarCollapsed() && isGraphWorkspace()) {
+  <button type="button" class="explorer__floating-sidebar-button" (click)="sidebarCollapsed.set(false)">Explorer</button>
+  }
+
+  @if (!sidebarCollapsed()) {
+  <aside class="explorer__sidebar" aria-label="1710 UI component explorer">
+    <div class="explorer__brand">
+      <div>
+        <span>1710 UI</span>
+        <strong>Explorer</strong>
+      </div>
+      <button type="button" class="explorer__sidebar-toggle" (click)="sidebarCollapsed.set(true)">Hide</button>
+    </div>
+
+    <section class="explorer__section">
+      <label for="component-search">Search</label>
+      <div class="explorer__search">
+        <span></span>
+        <input
+          id="component-search"
+          type="search"
+          placeholder="glass, panel, aurora..."
+          [value]="state.query()"
+          (input)="updateQuery($event)"
+        />
+      </div>
+    </section>
+
+    <section class="explorer__section">
+      <div class="explorer__section-heading">
+        <span class="explorer__label">Categories</span>
+        <span>{{ state.registry().length }}</span>
+      </div>
+      <nav class="explorer__categories" aria-label="Explorer categories">
+        @for (category of categories; track category) {
+          <button
+            type="button"
+            [class.is-active]="state.selectedCategory() === category"
+            (click)="state.selectCategory(category)"
+          >
+            <span>{{ category }}</span>
+          </button>
+        }
+      </nav>
+    </section>
+
+    <section class="explorer__section explorer__section--components">
+      <div class="explorer__section-heading">
+        <span class="explorer__label">Components</span>
+        <span>{{ state.filteredComponents().length }}</span>
+      </div>
+
+      <div class="explorer__component-list">
+        @for (component of state.filteredComponents(); track component.id) {
+          <button
+            type="button"
+            class="explorer__component-button"
+            [class.is-active]="state.selectedComponent().id === component.id"
+            (click)="state.selectComponent(component.id)"
+          >
+            <span class="explorer__component-title">{{ component.name }}</span>
+            <span class="explorer__component-meta">{{ component.category }} / {{ component.status }}</span>
+          </button>
+        } @empty {
+          <div class="explorer__empty">
+            <strong>No signal found</strong>
+            <span>Try glass, panel, aurora, graph, or motion.</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="explorer__graph-note">
+      <span>Graph layer</span>
+      <strong>{{ state.graphRelationshipCount() }} relationship hooks</strong>
+      <p>Prepared for future node navigation, dependency maps, and graph workspace integration.</p>
+    </section>
+  </aside>
+  }
+
+  <main class="explorer__stage">
+    <header class="explorer__topbar">
+      <div>
+        <p>{{ state.selectedComponent().category }}</p>
+        <h1>{{ state.selectedComponent().name }}</h1>
+      </div>
+      <div class="explorer__topbar-actions">
+        @if (sidebarCollapsed()) {
+          <button type="button" class="explorer__chrome-button" (click)="sidebarCollapsed.set(false)">Show sidebar</button>
+        }
+        <div class="explorer__status">
+          <span>Status</span>
+          <strong>{{ state.selectedComponent().status }}</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="explorer__render-surface" [attr.data-component]="state.selectedComponent().id">
+      <div class="explorer__ambient explorer__ambient--blue"></div>
+      <div class="explorer__ambient explorer__ambient--gold"></div>
+      <div class="explorer__preview-shell">
+        <ng-container *ngComponentOutlet="state.selectedComponent().previewComponent" />
+      </div>
+    </section>
+
+    @if (!isGraphWorkspace()) {
+    <footer class="explorer__meta-grid">
+      <section class="explorer__info-panel">
+        <span>Description</span>
+        <p>{{ state.selectedComponent().description }}</p>
+      </section>
+
+      <section class="explorer__info-panel">
+        <span>Controls</span>
+        <p>Variant controls, token tuning, and interaction states will attach here without changing registry contracts.</p>
+      </section>
+
+      <section class="explorer__info-panel explorer__info-panel--relationships">
+        <span>Graph relationships</span>
+        @for (relationship of visibleRelationships(); track relationship.targetId + relationship.relationship) {
+          <div class="explorer__relationship">
+            <strong>{{ relationship.targetName }}</strong>
+            <small>{{ relationship.relationship }}</small>
+          </div>
+        }
+      </section>
+    </footer>
+    }
+  </main>
+</section>
