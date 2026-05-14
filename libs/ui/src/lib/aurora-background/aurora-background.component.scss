@@ -1,0 +1,65 @@
+:host {
+  display: block;
+  position: relative;
+  min-height: 100%;
+  color: var(--ui-text-primary);
+  background:
+    radial-gradient(circle at 18% 18%, rgba(79, 120, 198, 0.32), transparent 28%),
+    radial-gradient(circle at 82% 8%, rgba(255, 178, 95, 0.18), transparent 24%),
+    linear-gradient(135deg, var(--ui-bg-primary), #07101f 48%, var(--ui-bg-secondary));
+  overflow: hidden;
+}
+
+:host::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    conic-gradient(from var(--ui-aurora-shift), transparent, rgba(155, 183, 232, 0.15), transparent 34%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.06), transparent 44%);
+  filter: blur(34px);
+  opacity: 0.86;
+  animation: ui-aurora-turn 18s linear infinite;
+}
+
+.ui-aurora-background__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(circle at center, black, transparent 72%);
+}
+
+.ui-aurora-background__glow {
+  position: absolute;
+  width: 38rem;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  filter: blur(72px);
+  opacity: 0.26;
+}
+
+.ui-aurora-background__glow--blue {
+  top: 18%;
+  left: -12rem;
+  background: var(--ui-accent-blue);
+}
+
+.ui-aurora-background__glow--gold {
+  right: -14rem;
+  bottom: -10rem;
+  background: var(--ui-accent-gold);
+}
+
+::ng-deep ui-aurora-background > *:not(.ui-aurora-background__grid):not(.ui-aurora-background__glow) {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes ui-aurora-turn {
+  to {
+    --ui-aurora-shift: 360deg;
+  }
+}

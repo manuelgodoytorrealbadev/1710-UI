@@ -1,0 +1,17 @@
+<ui-aurora-background class="docs">
+  <main class="docs__shell">
+    <ui-glass-panel [elevated]="true">
+      <p class="docs__eyebrow">1710 UI documentation</p>
+      <h1>Angular-first cinematic system foundation.</h1>
+      <p class="docs__intro">A small, premium base for glass dashboards, tactical interfaces, graph workspaces, and experimental SaaS products.</p>
+    </ui-glass-panel>
+
+    <section class="docs__sections">
+      @for (section of sections; track section[0]) {
+        <ui-floating-card [eyebrow]="section[0]" title="Foundation layer">
+          {{ section[1] }}
+        </ui-floating-card>
+      }
+    </section>
+  </main>
+</ui-aurora-background>

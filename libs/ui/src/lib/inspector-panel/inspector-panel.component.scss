@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+aside {
+  height: 100%;
+  padding: 1.25rem;
+  border-left: 1px solid var(--ui-border-glass);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025)),
+    rgba(8, 19, 37, 0.42);
+  backdrop-filter: blur(var(--ui-blur-lg));
+}
+
+.ui-inspector-panel__eyebrow {
+  margin: 0 0 0.6rem;
+  color: var(--ui-accent-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  color: var(--ui-text-primary);
+  font-size: 1.1rem;
+}
+
+::ng-deep ui-inspector-panel p:not(.ui-inspector-panel__eyebrow) {
+  color: var(--ui-text-secondary);
+  line-height: 1.55;
+}

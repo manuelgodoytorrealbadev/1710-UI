@@ -1,0 +1,9 @@
+/* You can add global styles to this file, and also import other style files */
+@use '../../../libs/tokens/src/lib/styles/tokens.scss';
+@use '../../../libs/motion/src/lib/motion.scss';
+
+body {
+  margin: 0;
+  font-family: var(--ui-font-sans);
+  background: var(--ui-bg-primary);
+}

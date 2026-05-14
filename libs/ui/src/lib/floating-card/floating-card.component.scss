@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  min-height: 148px;
+  padding: 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)),
+    rgba(8, 19, 37, 0.34);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px);
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+:host:hover {
+  transform: translateY(-3px);
+  border-color: rgba(155, 183, 232, 0.32);
+  background:
+    linear-gradient(180deg, rgba(155, 183, 232, 0.12), rgba(255, 255, 255, 0.03)),
+    rgba(8, 19, 37, 0.46);
+}
+
+.ui-floating-card__meta {
+  margin-bottom: 0.65rem;
+  color: var(--ui-accent-cream);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+h3 {
+  margin: 0;
+  color: var(--ui-text-primary);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+p {
+  margin: 0.75rem 0 0;
+  color: var(--ui-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
